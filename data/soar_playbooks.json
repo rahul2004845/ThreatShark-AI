@@ -1,0 +1,16 @@
+[
+    {
+        "name": "High Severity Threat Response",
+        "enabled": true,
+        "severity": [
+            "CRITICAL",
+            "HIGH"
+        ],
+        "actions": [
+            "enrich_ip",
+            "create_incident",
+            "notify_analyst",
+            "mark_playbook_run"
+        ]
+    }
+]

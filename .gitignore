@@ -1,0 +1,27 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Environment
+.env
+
+# VS Code
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs
+logs/
+*.log
+
+# Generated data
+traffic_stats.json
+src/traffic_stats.json
+data/capture_status.json
+data/domain_activity.json
+data/threatshark_soc.db
+
+# Trained model
+models/*.pkl

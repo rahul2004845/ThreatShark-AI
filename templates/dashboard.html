@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThreatShark AI SOC Command Center</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://www.gstatic.com/charts/loader.js"></script>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+
+<body>
+<nav class="navbar navbar-dark soc-navbar">
+    <div class="container-fluid">
+        <span class="navbar-brand fw-bold fs-3">
+            <i class="fas fa-shield-halved text-info"></i>
+            ThreatShark AI SOC Command Center
+        </span>
+        <span class="badge bg-success fs-6">
+            <i class="fas fa-circle"></i>
+            Live Monitoring
+        </span>
+    </div>
+</nav>
+
+<main class="container-fluid mt-4 mb-4">
+    <ul class="nav nav-pills soc-tabs mb-4" id="socTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#overviewTab" type="button">
+                <i class="fas fa-chart-line"></i> Overview
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#logsTab" type="button">
+                <i class="fas fa-stream"></i> Logs
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#threatsTab" type="button">
+                <i class="fas fa-triangle-exclamation"></i> Threats
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#firewallTab" type="button">
+                <i class="fas fa-fire"></i> Firewall Events
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#sensorTab" type="button">
+                <i class="fas fa-stethoscope"></i> Sensor Debug
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#enterpriseTab" type="button">
+                <i class="fas fa-robot"></i> Enterprise SOC/SOAR
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#reportsTab" type="button">
+                <i class="fas fa-file-pdf"></i> Reports
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <section class="tab-pane fade show active" id="overviewTab">
+            <div class="row g-3">
+                <div class="col-lg-2 col-md-4">
+                    <div class="metric-panel">
+                        <span>Total Alerts</span>
+                        <strong id="totalAlerts">0</strong>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <div class="metric-panel">
+                        <span>Total Packets</span>
+                        <strong id="packetCount">0</strong>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <div class="metric-panel critical">
+                        <span>Critical</span>
+                        <strong id="criticalAlerts">0</strong>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <div class="metric-panel">
+                        <span>High</span>
+                        <strong id="highAlerts">0</strong>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <div class="metric-panel">
+                        <span>Packets/sec</span>
+                        <strong id="ppsCount">0</strong>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <div class="metric-panel">
+                        <span>AI Model</span>
+                        <strong id="modelAccuracy">N/A</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4 g-3">
+                <div class="col-lg-7">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-chart-column"></i> Threat Analytics</h4>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div id="severityChart" class="chart-box"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <div id="threatChart" class="chart-box"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-clock"></i> Alert Timeline</h4>
+                        <div id="timeline" class="timeline"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4 g-3">
+                <div class="col-lg-8">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-earth-asia"></i> GeoIP Reputation Globe</h4>
+                        <div id="geoAttackMap" class="geo-map"></div>
+                        <small id="geoAttackNote" class="text-secondary"></small>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-location-crosshairs"></i> Attack Origins</h4>
+                        <div id="geoAttackList" class="list-area"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4 g-3">
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-user-secret"></i> Top Source IPs</h4>
+                        <div id="topSources" class="list-area"></div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-ethernet"></i> Top Targeted Ports</h4>
+                        <div id="topPorts" class="list-area"></div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-brain"></i> Model Metrics</h4>
+                        <div id="modelMetrics" class="model-metrics"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="tab-pane fade" id="logsTab">
+            <div class="soc-panel">
+                <div class="panel-title">
+                    <h4><i class="fas fa-stream"></i> Centralized Logs</h4>
+                    <div class="toolbar">
+                        <input id="logSearch" class="form-control form-control-sm" placeholder="Search logs">
+                        <select id="logCategory" class="form-select form-select-sm">
+                            <option value="">All Categories</option>
+                            <option value="Network">Network</option>
+                            <option value="System">System</option>
+                            <option value="Security">Security</option>
+                            <option value="Firewall">Firewall</option>
+                            <option value="Diagnostics">Diagnostics</option>
+                            <option value="Application">Application</option>
+                        </select>
+                        <div class="form-check form-switch text-nowrap">
+                            <input class="form-check-input" type="checkbox" id="includeNoiseLogs">
+                            <label class="form-check-label small" for="includeNoiseLogs">Local discovery</label>
+                        </div>
+                        <button class="btn btn-sm btn-outline-info" onclick="loadLogs()">
+                            <i class="fas fa-filter"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-light" onclick="exportLogsCsv()">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Category</th>
+                                <th>Source</th>
+                                <th>Message</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logTable">
+                            <tr><td colspan="5" class="text-center text-secondary">No logs yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="tab-pane fade" id="threatsTab">
+            <div class="row g-3">
+                <div class="col-lg-8">
+                    <div class="soc-panel">
+                        <div class="panel-title">
+                            <h4><i class="fas fa-triangle-exclamation"></i> Threat Queue</h4>
+                            <div class="toolbar">
+                                <select id="severityFilter" class="form-select form-select-sm">
+                                    <option value="">All Severities</option>
+                                    <option value="CRITICAL">Critical</option>
+                                    <option value="HIGH">High</option>
+                                    <option value="MEDIUM">Medium</option>
+                                    <option value="LOW">Low</option>
+                                </select>
+                                <select id="statusFilter" class="form-select form-select-sm">
+                                    <option value="">Active Cases</option>
+                                    <option value="NEW">Open</option>
+                                    <option value="ACKNOWLEDGED">Acknowledged</option>
+                                    <option value="INVESTIGATING">Investigating</option>
+                                    <option value="RESOLVED">Resolved</option>
+                                    <option value="FALSE_POSITIVE">False Positive</option>
+                                </select>
+                                <a class="btn btn-sm btn-outline-info" href="/export/alerts.csv">
+                                    <i class="fas fa-download"></i> CSV
+                                </a>
+                                <button class="btn btn-sm btn-outline-light" onclick="loadAll()">
+                                    <i class="fas fa-rotate"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Threat</th>
+                                        <th>Evidence</th>
+                                        <th>Severity</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="alertTable">
+                                    <tr><td colspan="6" class="text-center text-secondary">No alerts yet</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-crosshairs"></i> MITRE ATT&CK Techniques</h4>
+                        <div id="mitreMatrix" class="list-area"></div>
+                    </div>
+                    <div class="soc-panel mt-3">
+                        <h4><i class="fas fa-diagram-project"></i> Kill Chain Incidents</h4>
+                        <div id="incidentList" class="list-area"></div>
+                    </div>
+                    <div class="soc-panel mt-3">
+                        <h4><i class="fas fa-check-circle"></i> Solved Cases</h4>
+                        <div id="solvedCases" class="list-area"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="tab-pane fade" id="firewallTab">
+            <div class="row g-3">
+                <div class="col-lg-5">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-ban"></i> Allowlist / Blocklist</h4>
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <input id="listIp" class="form-control" placeholder="IP address">
+                            </div>
+                            <div class="col-md-3">
+                                <select id="listType" class="form-select">
+                                    <option value="allow">Allow</option>
+                                    <option value="block">Block</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <input id="listReason" class="form-control" placeholder="Rule reason">
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-info w-100" onclick="addIpList()">Add</button>
+                            </div>
+                        </div>
+                        <small id="ipListStatus" class="text-secondary"></small>
+                        <div id="ipLists" class="list-area mt-3"></div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-fire"></i> Firewall Events</h4>
+                        <div id="firewallState" class="list-area"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="tab-pane fade" id="sensorTab">
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-network-wired"></i> Live Sensor</h4>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-8">
+                                <select id="interfaceSelect" class="form-select"></select>
+                            </div>
+                            <div class="col-md-4">
+                                <button class="btn btn-outline-info w-100" onclick="saveInterface()">Use Interface</button>
+                            </div>
+                        </div>
+                        <div class="traffic-grid">
+                            <span>TCP <strong id="tcpCount">0</strong></span>
+                            <span>UDP <strong id="udpCount">0</strong></span>
+                            <span>ICMP <strong id="icmpCount">0</strong></span>
+                            <span>Interface <strong id="captureInterface">default</strong></span>
+                            <span>Last Packet <strong id="lastPacketTime">N/A</strong></span>
+                            <span>Unique Sources <strong id="uniqueIps">0</strong></span>
+                        </div>
+                        <div class="mt-3">
+                            <small class="text-secondary">Last Observed Connection</small>
+                            <div id="lastConnection" class="evidence mt-1">No live connection yet</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-stethoscope"></i> Detection Debug</h4>
+                        <div class="traffic-grid">
+                            <span>Last Source IP <strong id="debugSourceIp">N/A</strong></span>
+                            <span>Last Destination IP <strong id="debugDestinationIp">N/A</strong></span>
+                            <span>Protocol <strong id="debugProtocol">N/A</strong></span>
+                            <span>Destination Port <strong id="debugDestinationPort">N/A</strong></span>
+                            <span>SYN Count Window <strong id="debugSynCount">0</strong></span>
+                            <span>Unique Ports Seen <strong id="debugUniquePorts">0</strong></span>
+                        </div>
+                        <div class="mt-3">
+                            <small class="text-secondary">Decision Reason</small>
+                            <div id="debugReason" class="evidence mt-1">No packets analyzed yet</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-server"></i> Top TCP Services</h4>
+                        <div id="topTcpServices" class="list-area"></div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-satellite-dish"></i> Top UDP Services</h4>
+                        <div id="topUdpServices" class="list-area"></div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-globe"></i> Domain Monitoring</h4>
+                        <div id="domainStream" class="domain-stream"></div>
+                    </div>
+                </div>
+                <div class="col-lg-12">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-heart-pulse"></i> Sensor Health</h4>
+                        <div id="sensorHealth" class="traffic-grid"></div>
+                    </div>
+                </div>
+                <div class="col-lg-12">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-file-import"></i> PCAP Replay</h4>
+                        <div class="input-group">
+                            <input id="pcapFile" type="file" class="form-control" accept=".pcap,.pcapng">
+                            <button class="btn btn-outline-info" onclick="uploadPcap()">Replay</button>
+                        </div>
+                        <small id="pcapStatus" class="text-secondary"></small>
+                        <div id="pcapLogs" class="list-area mt-3"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="tab-pane fade" id="enterpriseTab">
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-robot"></i> Configurable SOAR Playbooks</h4>
+                        <div id="enterpriseSoarPanel" class="list-area"></div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-brain"></i> ML Prediction Monitoring</h4>
+                        <div id="enterpriseModelMonitoringPanel" class="list-area"></div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-map-location-dot"></i> GeoIP / ASN Enrichment</h4>
+                        <div id="enterpriseGeoPanel" class="list-area"></div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-clipboard-list"></i> Firewall Audit Trail</h4>
+                        <div id="enterpriseAuditPanel" class="list-area"></div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-flask"></i> Attack Replay Lab</h4>
+                        <div id="enterpriseAttackLabPanel" class="list-area"></div>
+                    </div>
+                </div>
+                <div class="col-lg-12">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-shield-halved"></i> Production Readiness</h4>
+                        <div id="productionReadinessPanel" class="list-area"></div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-server"></i> Production Integrations</h4>
+                        <div id="productionIntegrationsPanel" class="list-area"></div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-satellite-dish"></i> Distributed Sensors</h4>
+                        <div id="distributedSensorsPanel" class="list-area"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="tab-pane fade" id="reportsTab">
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-file-pdf"></i> SOC Report</h4>
+                        <div class="d-grid gap-2">
+                            <a class="btn btn-outline-info" href="/export/incident-report.pdf">
+                                Generate PDF Report
+                            </a>
+                            <a class="btn btn-outline-light" href="/export/alerts.csv">
+                                Export Alert CSV
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-wave-square"></i> Model Drift</h4>
+                        <div id="driftPanel" class="list-area"></div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-vial"></i> Safe Attack Simulation</h4>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" id="demoToggle" onchange="setDemoMode()">
+                            <label class="form-check-label" for="demoToggle">Demo Mode</label>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-sm btn-outline-info sim-btn" onclick="simulateAttack('portscan')">PortScan</button>
+                            <button class="btn btn-sm btn-outline-danger sim-btn" onclick="simulateAttack('ddos')">DDoS</button>
+                            <button class="btn btn-sm btn-outline-warning sim-btn" onclick="simulateAttack('bruteforce')">Brute Force</button>
+                            <button class="btn btn-sm btn-outline-light" onclick="clearDemoData()">Clear Demo Data</button>
+                        </div>
+                        <small id="demoStatus" class="text-secondary"></small>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-robot"></i> SOAR Playbooks</h4>
+                        <div id="soarPanel" class="list-area"></div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-brain"></i> AI Monitoring</h4>
+                        <div id="modelMonitoringPanel" class="list-area"></div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="soc-panel">
+                        <h4><i class="fas fa-flask"></i> Attack Replay Lab</h4>
+                        <div id="attackLabPanel" class="list-area"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div class="modal fade" id="alertModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content bg-dark text-light">
+            <div class="modal-header">
+                <h5 class="modal-title">Alert Case</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="modalAlertDetails"></div>
+                <h6 class="mt-3">Explainable AI / Intel</h6>
+                <div id="modalExplainability" class="list-area"></div>
+                <label class="form-label mt-3">Analyst Owner</label>
+                <input id="analystOwner" class="form-control" placeholder="Analyst name or role">
+                <label class="form-label mt-3">Analyst Note</label>
+                <textarea id="analystNote" class="form-control" rows="3"></textarea>
+                <label class="form-label mt-3">Close Reason</label>
+                <input id="closedReason" class="form-control" placeholder="Containment or false-positive reason">
+                <div class="form-check mt-3">
+                    <input class="form-check-input" type="checkbox" id="falsePositive">
+                    <label class="form-check-label" for="falsePositive">Mark as false positive</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-light" onclick="saveAlertStatus('ACKNOWLEDGED')">Acknowledge</button>
+                <button class="btn btn-warning" onclick="saveAlertStatus('INVESTIGATING')">Investigating</button>
+                <button class="btn btn-success" onclick="saveAlertStatus('RESOLVED')">Resolve</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+{
+    "selected_model": "RandomForest",
+    "accuracy": 0.9867235813608053,
+    "macro_f1": 0.8048205524395369,
+    "weighted_f1": 0.9900616415173645,
+    "labels": [
+        "Benign",
+        "Botnet",
+        "Brute Force",
+        "DoS",
+        "Infiltration",
+        "PortScan",
+        "Web Attack"
+    ],
+    "classification_report": {
+        "Benign": {
+            "precision": 0.9994266659939548,
+            "recall": 0.984315851289696,
+            "f1-score": 0.9918137066362004,
+            "support": 221370.0
+        },
+        "Botnet": {
+            "precision": 0.30710659898477155,
+            "recall": 0.928388746803069,
+            "f1-score": 0.46153846153846156,
+            "support": 391.0
+        },
+        "Brute Force": {
+            "precision": 0.9887310142087212,
+            "recall": 0.9985155863433943,
+            "f1-score": 0.9935992122107337,
+            "support": 2021.0
+        },
+        "DoS": {
+            "precision": 0.9829450281711588,
+            "recall": 0.9966033657557511,
+            "f1-score": 0.9897270775835634,
+            "support": 25908.0
+        },
+        "Infiltration": {
+            "precision": 1.0,
+            "recall": 0.8333333333333334,
+            "f1-score": 0.9090909090909091,
+            "support": 6.0
+        },
+        "PortScan": {
+            "precision": 0.9916950306330837,
+            "recall": 0.9999084835728013,
+            "f1-score": 0.9957848207979221,
+            "support": 21854.0
+        },
+        "Web Attack": {
+            "precision": 0.17228618421052633,
+            "recall": 0.9610091743119266,
+            "f1-score": 0.29218967921896793,
+            "support": 436.0
+        },
+        "accuracy": 0.9867235813608053,
+        "macro avg": {
+            "precision": 0.777455788886031,
+            "recall": 0.9574392202014244,
+            "f1-score": 0.8048205524395369,
+            "support": 271986.0
+        },
+        "weighted avg": {
+            "precision": 0.9948348256036346,
+            "recall": 0.9867235813608053,
+            "f1-score": 0.9900616415173645,
+            "support": 271986.0
+        }
+    },
+    "confusion_matrix": [
+        [
+            217898,
+            819,
+            23,
+            445,
+            0,
+            183,
+            2002
+        ],
+        [
+            28,
+            363,
+            0,
+            0,
+            0,
+            0,
+            0
+        ],
+        [
+            3,
+            0,
+            2018,
+            0,
+            0,
+            0,
+            0
+        ],
+        [
+            78,
+            0,
+            0,
+            25820,
+            0,
+            0,
+            10
+        ],
+        [
+            1,
+            0,
+            0,
+            0,
+            5,
+            0,
+            0
+        ],
+        [
+            1,
+            0,
+            0,
+            0,
+            0,
+            21852,
+            1
+        ],
+        [
+            14,
+            0,
+            0,
+            3,
+            0,
+            0,
+            419
+        ]
+    ],
+    "model_comparison": {
+        "RandomForest": {
+            "accuracy": 0.9867235813608053,
+            "macro_f1": 0.8048205524395369,
+            "weighted_f1": 0.9900616415173645,
+            "classification_report": {
+                "Benign": {
+                    "precision": 0.9994266659939548,
+                    "recall": 0.984315851289696,
+                    "f1-score": 0.9918137066362004,
+                    "support": 221370.0
+                },
+                "Botnet": {
+                    "precision": 0.30710659898477155,
+                    "recall": 0.928388746803069,
+                    "f1-score": 0.46153846153846156,
+                    "support": 391.0
+                },
+                "Brute Force": {
+                    "precision": 0.9887310142087212,
+                    "recall": 0.9985155863433943,
+                    "f1-score": 0.9935992122107337,
+                    "support": 2021.0
+                },
+                "DoS": {
+                    "precision": 0.9829450281711588,
+                    "recall": 0.9966033657557511,
+                    "f1-score": 0.9897270775835634,
+                    "support": 25908.0
+                },
+                "Infiltration": {
+                    "precision": 1.0,
+                    "recall": 0.8333333333333334,
+                    "f1-score": 0.9090909090909091,
+                    "support": 6.0
+                },
+                "PortScan": {
+                    "precision": 0.9916950306330837,
+                    "recall": 0.9999084835728013,
+                    "f1-score": 0.9957848207979221,
+                    "support": 21854.0
+                },
+                "Web Attack": {
+                    "precision": 0.17228618421052633,
+                    "recall": 0.9610091743119266,
+                    "f1-score": 0.29218967921896793,
+                    "support": 436.0
+                },
+                "accuracy": 0.9867235813608053,
+                "macro avg": {
+                    "precision": 0.777455788886031,
+                    "recall": 0.9574392202014244,
+                    "f1-score": 0.8048205524395369,
+                    "support": 271986.0
+                },
+                "weighted avg": {
+                    "precision": 0.9948348256036346,
+                    "recall": 0.9867235813608053,
+                    "f1-score": 0.9900616415173645,
+                    "support": 271986.0
+                }
+            },
+            "confusion_matrix": [
+                [
+                    217898,
+                    819,
+                    23,
+                    445,
+                    0,
+                    183,
+                    2002
+                ],
+                [
+                    28,
+                    363,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    3,
+                    0,
+                    2018,
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    78,
+                    0,
+                    0,
+                    25820,
+                    0,
+                    0,
+                    10
+                ],
+                [
+                    1,
+                    0,
+                    0,
+                    0,
+                    5,
+                    0,
+                    0
+                ],
+                [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    21852,
+                    1
+                ],
+                [
+                    14,
+                    0,
+                    0,
+                    3,
+                    0,
+                    0,
+                    419
+                ]
+            ]
+        },
+        "ExtraTrees": {
+            "accuracy": 0.9585199238196084,
+            "macro_f1": 0.6020970004744667,
+            "weighted_f1": 0.9701232784622961,
+            "classification_report": {
+                "Benign": {
+                    "precision": 0.9998953108791031,
+                    "recall": 0.9491981750011294,
+                    "f1-score": 0.9738874108955404,
+                    "support": 221370.0
+                },
+                "Botnet": {
+                    "precision": 0.09036283799399122,
+                    "recall": 1.0,
+                    "f1-score": 0.16574819838914795,
+                    "support": 391.0
+                },
+                "Brute Force": {
+                    "precision": 0.8277982779827798,
+                    "recall": 0.9990103908955963,
+                    "f1-score": 0.9053811659192825,
+                    "support": 2021.0
+                },
+                "DoS": {
+                    "precision": 0.8989965626193535,
+                    "recall": 0.9993824301374092,
+                    "f1-score": 0.9465353049772433,
+                    "support": 25908.0
+                },
+                "Infiltration": {
+                    "precision": 0.005291005291005291,
+                    "recall": 0.6666666666666666,
+                    "f1-score": 0.010498687664041995,
+                    "support": 6.0
+                },
+                "PortScan": {
+                    "precision": 0.9915138863677618,
+                    "recall": 0.9997712089320033,
+                    "f1-score": 0.9956254272043745,
+                    "support": 21854.0
+                },
+                "Web Attack": {
+                    "precision": 0.12209135305946567,
+                    "recall": 0.9747706422018348,
+                    "f1-score": 0.21700280827163645,
+                    "support": 436.0
+                },
+                "accuracy": 0.9585199238196084,
+                "macro avg": {
+                    "precision": 0.5622784620276372,
+                    "recall": 0.9412570734049487,
+                    "f1-score": 0.6020970004744667,
+                    "support": 271986.0
+                },
+                "weighted avg": {
+                    "precision": 0.9855953914971906,
+                    "recall": 0.9585199238196084,
+                    "f1-score": 0.9701232784622961,
+                    "support": 271986.0
+                }
+            },
+            "confusion_matrix": [
+                [
+                    210124,
+                    3936,
+                    420,
+                    2899,
+                    752,
+                    187,
+                    3052
+                ],
+                [
+                    0,
+                    391,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    1,
+                    0,
+                    2019,
+                    1,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    13,
+                    0,
+                    0,
+                    25892,
+                    0,
+                    0,
+                    3
+                ],
+                [
+                    2,
+                    0,
+                    0,
+                    0,
+                    4,
+                    0,
+                    0
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    4,
+                    0,
+                    21849,
+                    1
+                ],
+                [
+                    6,
+                    0,
+                    0,
+                    5,
+                    0,
+                    0,
+                    425
+                ]
+            ]
+        }
+    },
+    "feature_columns": [
+        "destination_port",
+        "duration",
+        "total_fwd_packets",
+        "total_backward_packets",
+        "total_length_of_fwd_packets",
+        "total_length_of_bwd_packets",
+        "fwd_packet_length_max",
+        "fwd_packet_length_min",
+        "fwd_packet_length_mean",
+        "fwd_packet_length_std",
+        "bwd_packet_length_max",
+        "bwd_packet_length_min",
+        "bwd_packet_length_mean",
+        "bwd_packet_length_std",
+        "flow_bytes_per_second",
+        "flow_packets_per_second",
+        "min_packet_length",
+        "max_packet_length",
+        "packet_length_mean",
+        "packet_length_std",
+        "packet_length_variance",
+        "fin_flag_count",
+        "syn_flag_count",
+        "rst_flag_count",
+        "psh_flag_count",
+        "ack_flag_count",
+        "urg_flag_count",
+        "down_up_ratio",
+        "average_packet_size"
+    ],
+    "rows_used": 1359929
+}
